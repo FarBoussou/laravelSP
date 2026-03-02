@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-
 /**
  * CheckRole Middleware
  *
@@ -38,4 +37,30 @@ class CheckRole
     }
 }
 
+// app/Http/Middleware/CheckRole.php
+class CheckRole {
+    public function handle($request, Closure $next, $role) {
+        if (Auth::user()->role !== $role) {
+            abort(403, 'Non autorisé');
+        }
+        return $next($request);
+    }
+}
+
+
+class CheckRole
+{
+    public function handle(Request $request, Closure $next, $role)
+    {
+        if (auth()->check() && auth()->user()->role === $role) {
+            return $next($request);
+        }
+
+        abort(403, 'Non autorisé');
+    }
+}
+   
+// Utilisation
+Route::get('/admin', [AdminController::class, 'show'])
+    ->middleware('auth', 'role:admin');
 ?>
